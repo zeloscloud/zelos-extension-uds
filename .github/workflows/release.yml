@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         if: hashFiles('pyproject.toml') != ''
         with:
           enable-cache: true
@@ -76,7 +76,7 @@ jobs:
         run: just package
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v3.0.3
+        uses: softprops/action-gh-release@v3.0.4
         with:
           files: "*-${{ steps.version.outputs.VERSION }}.tar.gz"
           generate_release_notes: true
