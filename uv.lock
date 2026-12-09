@@ -675,16 +675,16 @@ wheels = [
 
 [[package]]
 name = "zelos-can"
-version = "0.0.14a4"
+version = "0.0.14a5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "zelos-sdk" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/de/53/e4e604eba283c54735a411bb0e7afbc7daea15e5fdc844ac1fb845eb994c/zelos_can-0.0.14a4-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:541d5ba8a382607f540d2cae035e889868467808f4dcf77190f634986910944a", size = 4023283, upload-time = "2026-12-09T20:09:56.387Z" },
-    { url = "https://files.pythonhosted.org/packages/3c/d6/c5d27edc848e0b7a88c77785d54bd2dc22c126ea6253510f9504449a7cd4/zelos_can-0.0.14a4-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:f28043de873956f2ab3aa86a9228886a1cfad463c4f0567eab14728fa815fabd", size = 4380921, upload-time = "2026-12-09T20:09:58.571Z" },
-    { url = "https://files.pythonhosted.org/packages/4d/a9/d71d94e5086e3f1bc97ac0d1b171eeb3fce3e38e46de599538cf81c633ff/zelos_can-0.0.14a4-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:605adc747ae5ab6ec8914fec61230ec21f3d3ce741fcbdd3e1df71e7254707c5", size = 4886324, upload-time = "2026-12-09T20:10:00.532Z" },
-    { url = "https://files.pythonhosted.org/packages/19/a4/a8f5e0a83f0dbafc563fd2dbf56ff300dc5e8426bd04af3993eb0db7a6ab/zelos_can-0.0.14a4-cp310-abi3-win_amd64.whl", hash = "sha256:5f476e5dffc6725e10e7f154a548b9c889d793b8967e1c078a6e5f5336989ba0", size = 4307071, upload-time = "2026-12-09T20:10:01.932Z" },
+    { url = "https://files.pythonhosted.org/packages/49/d7/e7e8023a704e825f85789b9af7b698e470856f3659de662bf4cbfa577271/zelos_can-0.0.14a5-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:e7892dfb9bcfa6c025529ee355d96222063a54e73691367eb9cf9036cd63dd23", size = 4023285, upload-time = "2026-12-09T21:44:47.183Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/40/332e76b3f7b8ddf1309d2161e94debb3ea3ed3e443d0e9cd9aac39564119/zelos_can-0.0.14a5-cp310-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:53f21b56a06bd1f9adb21e11aabf09c08486b4943e61bddcba12661297750881", size = 4380921, upload-time = "2026-12-09T21:44:48.618Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/8d/51fe445a67b22da59a5f0fab9856d9a2bc91e35044209d5cfe74c8ff2a36/zelos_can-0.0.14a5-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:5cb94b555f19c14f23ed2c0d8b674d9ecfd5a828d43625cca81731435072cef0", size = 4886325, upload-time = "2026-12-09T21:44:50.001Z" },
+    { url = "https://files.pythonhosted.org/packages/37/bd/c8b7453a964929411110b44c05fa11107484e10d51c516e4dd5d94971e1a/zelos_can-0.0.14a5-cp310-abi3-win_amd64.whl", hash = "sha256:54721de1afba1001fb194628429546f5a718f1a7acb1fc35adb7e4d7671b8141", size = 4307009, upload-time = "2026-12-09T21:44:51.559Z" },
 ]
 
 [package.optional-dependencies]
@@ -733,7 +733,7 @@ requires-dist = [
     { name = "rich-click", specifier = ">=1.8.0" },
     { name = "udsoncan", specifier = ">=1.21.0" },
     { name = "zelos-can", extras = ["gs-usb"], marker = "extra == 'gs-usb'" },
-    { name = "zelos-can", extras = ["python-can", "diag"], specifier = ">=0.0.14a4" },
+    { name = "zelos-can", extras = ["python-can", "diag"], specifier = ">=0.0.14a5" },
     { name = "zelos-sdk", specifier = ">=0.0.15a1" },
 ]
 provides-extras = ["gs-usb"]
