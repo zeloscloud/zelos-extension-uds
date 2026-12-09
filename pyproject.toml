@@ -20,6 +20,10 @@ Repository = "https://github.com/zeloscloud/zelos-extension-uds"
 Issues = "https://github.com/zeloscloud/zelos-extension-uds/issues"
 Documentation = "https://docs.zeloscloud.io/app/extensions/"
 
+[project.optional-dependencies]
+# zelos-can's gs_usb extra, for gs_usb (USB) adapters; libusb-package bundles libusb-1.0.
+gs_usb = ["zelos-can[gs_usb]"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",

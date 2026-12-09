@@ -18,14 +18,17 @@
           "interface": {
             "type": "string",
             "title": "Interface",
-            "description": "How the extension reaches the ECU: SocketCAN (Linux), SocketCAN over SSH (a remote Linux device's SocketCAN over SSH, from any OS), PCAN, Kvaser, Vector, slcan, or Other (any python-can interface). Demo: a built-in simulated ECU with no hardware. DoIP: UDS over TCP/IP (ISO 13400) to a DoIP entity, the ECU itself or a gateway in front of it. ECUs on one interface and channel share one bus and must agree on its bitrate and CAN-FD settings. The bus opens when the extension starts.",
+            "description": "How the extension reaches the ECU: SocketCAN (Linux), SocketCAN over SSH (a remote Linux device's SocketCAN over SSH, from any OS), PCAN, Kvaser, Vector, RP1210, slcan, gs_usb, GVRET, or Other (any python-can interface). Demo: a built-in simulated ECU with no hardware. DoIP: UDS over TCP/IP (ISO 13400) to a DoIP entity, the ECU itself or a gateway in front of it. ECUs on one interface and channel share one bus and must agree on its bitrate and CAN-FD settings. The bus opens when the extension starts.",
             "enum": [
               "SocketCAN",
               "SocketCAN over SSH",
               "PCAN",
               "Kvaser",
               "Vector",
+              "RP1210",
               "slcan (serial)",
+              "gs_usb (USB)",
+              "GVRET",
               "Other (python-can)",
               "Demo",
               "DoIP"
@@ -474,8 +477,13 @@
                   "channel": {
                     "type": "string",
                     "title": "Channel",
-                    "description": "CAN channel identifier",
+                    "description": "With a Serial Number, the channel on that device: 0 is its Channel 1. Without one, an application channel assigned in Vector Hardware Manager to python-can's default app_name.",
                     "default": "0"
+                  },
+                  "serial": {
+                    "type": "integer",
+                    "title": "Serial Number",
+                    "description": "Serial number of the Vector device, as Vector Hardware Manager shows it."
                   },
                   "bitrate": {
                     "type": "integer",
@@ -576,6 +584,82 @@
                 "properties": {
                   "interface": {
                     "enum": [
+                      "RP1210"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "title": "Adapter",
+                    "description": "An RP1210 adapter, as its Windows driver names it: the driver's name, a colon, and its device number. Choose from the drivers installed on the machine running the agent, or type one.",
+                    "ui:widget": "action-choices",
+                    "ui:options": {
+                      "action": "UDS/list_rp1210_adapters"
+                    }
+                  },
+                  "device_channel": {
+                    "type": "integer",
+                    "title": "Device Channel",
+                    "description": "Which CAN channel of a multi-channel adapter, counted from 1. Leave empty for the first.",
+                    "minimum": 1
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate. 250000 is the J1939 default, which every RP1210 driver opens at.",
+                    "enum": [
+                      125000,
+                      250000,
+                      500000,
+                      1000000
+                    ],
+                    "default": 250000
+                  },
+                  "helper_python": {
+                    "type": "string",
+                    "title": "32-bit Python",
+                    "description": "Path to a 32-bit python.exe, for an adapter whose vendor supplies a 32-bit driver only. The driver then runs in a helper process under it. Leave empty for a 64-bit driver.",
+                    "ui:placeholder": "C:\\Python312-32\\python.exe"
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional bus options as JSON object. {\"protocol\": \"J1939\"} or {\"protocol\": \"CAN\"} overrides the protocol the driver is opened on."
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ]
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
                       "slcan (serial)"
                     ]
                   },
@@ -635,6 +719,181 @@
                 "required": [
                   "channel",
                   "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ]
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "gs_usb (USB)"
+                    ]
+                  },
+                  "channel": {
+                    "type": "integer",
+                    "title": "Device Index",
+                    "description": "Which connected gs_usb adapter to use, in scan order (0 = first). Leave empty to use the first, or to pick the adapter by USB Bus and USB Address instead. Needs the extension's gs_usb extra. Windows: candleLight firmware binds WinUSB on its own; older or clone firmware may need Zadig. Linux: the kernel gs_usb driver claims the adapter as SocketCAN; this interface needs that driver unbound and USB access (root or a udev rule).",
+                    "minimum": 0,
+                    "ui:placeholder": "0"
+                  },
+                  "usb_bus": {
+                    "type": "integer",
+                    "title": "USB Bus",
+                    "description": "USB bus number of the adapter, with USB Address. Instead of Device Index.",
+                    "minimum": 0
+                  },
+                  "usb_address": {
+                    "type": "integer",
+                    "title": "USB Address",
+                    "description": "USB device address of the adapter on USB Bus. Instead of Device Index.",
+                    "minimum": 1,
+                    "maximum": 127
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      10000,
+                      20000,
+                      50000,
+                      83300,
+                      100000,
+                      125000,
+                      250000,
+                      500000,
+                      750000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can gs_usb Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ],
+                "dependencies": {
+                  "usb_bus": {
+                    "required": [
+                      "usb_address"
+                    ],
+                    "not": {
+                      "required": [
+                        "channel"
+                      ]
+                    }
+                  },
+                  "usb_address": {
+                    "required": [
+                      "usb_bus"
+                    ],
+                    "not": {
+                      "required": [
+                        "channel"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "GVRET"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "title": "Port",
+                    "description": "Serial port of the device: /dev/ttyACM0 (Linux), /dev/tty.usbmodem... (macOS), COM3 (Windows). For a device on WiFi: socket://<address>, e.g. socket://192.168.4.1 (TCP port 23).",
+                    "ui:placeholder": "/dev/ttyACM0"
+                  },
+                  "device_bus": {
+                    "type": "integer",
+                    "title": "Device Bus",
+                    "description": "Which of the device's CAN buses, from 0. Add a bus per device bus to capture several; they share the port.",
+                    "minimum": 0,
+                    "maximum": 4,
+                    "default": 0
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "Sets the device's bus 0 or 1 to this bitrate. Empty: the bus runs as the device has it.",
+                    "enum": [
+                      10000,
+                      20000,
+                      50000,
+                      83300,
+                      100000,
+                      125000,
+                      250000,
+                      500000,
+                      750000,
+                      1000000
+                    ]
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional Bus() kwargs as JSON object, e.g. {\"serial_baudrate\": 115200} for a board whose serial bridge runs at another rate"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
                   "tx_id",
                   "rx_id"
                 ]
