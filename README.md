@@ -5,7 +5,7 @@ A Zelos extension for UDS (ISO 14229) diagnostics over CAN with ISO-TP (ISO 1576
 ## Features
 
 - **ECUs in parallel**: One entry per UDS server (request/response CAN id pair). ECUs on one interface and channel share one bus
-- **CAN adapters**: Classic CAN and CAN FD through the CAN extension's adapters (SocketCAN, SocketCAN over SSH, PCAN, Kvaser, Vector, slcan, any python-can interface)
+- **CAN adapters**: Classic CAN and CAN FD through the CAN extension's adapters (SocketCAN, SocketCAN over SSH, PCAN, Kvaser, Vector, RP1210, slcan, gs_usb, GVRET, any python-can interface)
 - **DoIP**: UDS over TCP/IP to a DoIP entity, with vehicle identification; same actions, trace and CLI output as on CAN ([DoIP](#doip))
 - **Persistent session**: The bus opens at start and stays open; requests to one ECU are serialized; periodic tester present holds non-default sessions
 - **Typed payloads**: Writes and options as hex or packed integers/floats; reads decoded as every fitting integer/float type
@@ -28,7 +28,7 @@ All configuration is managed through the Zelos App settings interface.
 
 | Setting | Default | Description |
 |---|---|---|
-| **Interface** | | SocketCAN (Linux), SocketCAN over SSH, PCAN, Kvaser, Vector, slcan (serial), Other (python-can: any interface, python-can's own `socketcan` included), Demo, DoIP ([below](#doip)) |
+| **Interface** | | SocketCAN (Linux), SocketCAN over SSH, PCAN, Kvaser, Vector, RP1210, slcan (serial), gs_usb (USB), GVRET, Other (python-can: any interface, python-can's own `socketcan` included), Demo, DoIP ([below](#doip)) |
 | **Name** | CAN channel (the remote one over SSH), `demo` or `doip` | Name the actions take as `ecu`, and the trace segment. Letters, digits, space, `_`, `-` only |
 | **Channel**, **Bitrate**, **CAN-FD Mode**, **Advanced Configuration (JSON)** | as the CAN extension | The adapter, with the CAN extension's fields and defaults. The SocketCAN channel picker lists this machine's interfaces |
 | **Request CAN ID** / **Response CAN ID** | `0x7E0` / `0x7E8` | Tester-to-ECU and ECU-to-tester ids, hex. Physical addressing |
@@ -162,7 +162,7 @@ uv run main.py read --interface doip --discover --id F190      # broadcast vehic
 | `flash` | As `flash_firmware`, erase and check opt-in (`--key-file`, `--erase-routine`, `--check-routine`, `--reset`) |
 | `demo-ecu` | Runs the demo ECU on any python-can bus |
 
-Every subcommand takes `--interface` (a settings label or `socketcan` (same as `zelos-socketcan`), `zelos-ssh-socketcan`, `pcan`, `kvaser`, `vector`, `slcan`, `other`, `demo`, `doip`; any other name is passed to python-can, e.g. `ixxat`, `gs_usb`), `--channel`, `--bitrate`, `--fd`, `--data-bitrate`, `--txid`, `--rxid`, `--extended`. `zelos-ssh-socketcan` needs `--remote-host` (`--ssh-user`, `--ssh-port` optional; `--channel` is the remote interface); `other` takes `--config-json`. `--interface demo` runs the demo ECU inside the command. `--interface doip` takes `--host`, `--port`, `--tester-address`, `--ecu-address`, `--activation-type` and `--discover` instead of the CAN options.
+Every subcommand takes `--interface` (a settings label or `socketcan` (same as `zelos-socketcan`), `zelos-ssh-socketcan`, `pcan`, `kvaser`, `vector`, `zelos-rp1210`, `slcan`, `gs_usb`, `zelos-gvret`, `other`, `demo`, `doip`; any other name is passed to python-can, e.g. `ixxat`), `--channel`, `--bitrate`, `--fd`, `--data-bitrate`, `--txid`, `--rxid`, `--extended`. `zelos-ssh-socketcan` needs `--remote-host` (`--ssh-user`, `--ssh-port` optional; `--channel` is the remote interface); `other` takes `--config-json`. `--interface demo` runs the demo ECU inside the command. `--interface doip` takes `--host`, `--port`, `--tester-address`, `--ecu-address`, `--activation-type` and `--discover` instead of the CAN options.
 
 ## Development
 

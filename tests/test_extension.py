@@ -250,6 +250,7 @@ def test_every_action_once(target, tmp_path, monkeypatch):
         call("list_ecus")
         call("get_status", "ecu")
         call("list_interfaces")
+        call("list_rp1210_adapters")
         assert Path(call("auto_config")["config"]["ecus"][0]["key_file"]) == KEY_FILE
         call("read_did", "ecu", "F190")
         call("tester_present", "ecu")
@@ -339,6 +340,7 @@ def test_action_flags():
         "flash_firmware": (False, False),
         "auto_config": (True, True),
         "list_interfaces": (True, True),
+        "list_rp1210_adapters": (True, True),
     }
 
 
