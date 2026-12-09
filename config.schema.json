@@ -849,7 +849,7 @@
                   "bitrate": {
                     "type": "integer",
                     "title": "Bitrate (bps)",
-                    "description": "Sets the device's bus 0 or 1 to this bitrate. Empty: the bus runs as the device has it.",
+                    "description": "CAN bus bitrate, written to the device's bus 0 or 1 when it runs at another. Buses 2 and up run at the rate set on the device.",
                     "enum": [
                       10000,
                       20000,
@@ -861,7 +861,8 @@
                       500000,
                       750000,
                       1000000
-                    ]
+                    ],
+                    "default": 500000
                   },
                   "config_json": {
                     "type": "string",
