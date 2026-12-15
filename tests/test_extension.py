@@ -251,6 +251,7 @@ def test_every_action_once(target, tmp_path, monkeypatch):
         call("get_status", "ecu")
         call("list_interfaces")
         call("list_rp1210_adapters")
+        call("list_j2534_devices")
         assert Path(call("auto_config")["config"]["ecus"][0]["key_file"]) == KEY_FILE
         call("read_did", "ecu", "F190")
         call("tester_present", "ecu")
@@ -341,6 +342,7 @@ def test_action_flags():
         "auto_config": (True, True),
         "list_interfaces": (True, True),
         "list_rp1210_adapters": (True, True),
+        "list_j2534_devices": (True, True),
     }
 
 

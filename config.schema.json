@@ -18,7 +18,7 @@
           "interface": {
             "type": "string",
             "title": "Interface",
-            "description": "How the extension reaches the ECU: SocketCAN (Linux), SocketCAN over SSH (a remote Linux device's SocketCAN over SSH, from any OS), PCAN, Kvaser, Vector, RP1210, slcan, gs_usb, GVRET, or Other (any python-can interface). Demo: a built-in simulated ECU with no hardware. DoIP: UDS over TCP/IP (ISO 13400) to a DoIP entity, the ECU itself or a gateway in front of it. ECUs on one interface and channel share one bus and must agree on its bitrate and CAN-FD settings. The bus opens when the extension starts.",
+            "description": "How the extension reaches the ECU: SocketCAN (Linux), SocketCAN over SSH (a remote Linux device's SocketCAN over SSH, from any OS), PCAN, Kvaser, Vector, RP1210, slcan, gs_usb, GVRET, Intrepid, IXXAT, ETAS, NI-XNET, SYS TEC, J2534, or Other (any python-can interface). Demo: a built-in simulated ECU with no hardware. DoIP: UDS over TCP/IP (ISO 13400) to a DoIP entity, the ECU itself or a gateway in front of it. ECUs on one interface and channel share one bus and must agree on its bitrate and CAN-FD settings. The bus opens when the extension starts.",
             "enum": [
               "SocketCAN",
               "SocketCAN over SSH",
@@ -29,6 +29,12 @@
               "slcan (serial)",
               "gs_usb (USB)",
               "GVRET",
+              "Intrepid (neoVI, ValueCAN)",
+              "IXXAT",
+              "ETAS",
+              "NI-XNET",
+              "SYS TEC",
+              "J2534",
               "Other (python-can)",
               "Demo",
               "DoIP"
@@ -895,6 +901,593 @@
                 },
                 "required": [
                   "channel",
+                  "tx_id",
+                  "rx_id"
+                ]
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "Intrepid (neoVI, ValueCAN)"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "title": "Network",
+                    "description": "The device's CAN network: HSCAN, HSCAN2, ..., MSCAN, or its network number.",
+                    "default": "HSCAN"
+                  },
+                  "serial": {
+                    "type": "string",
+                    "title": "Serial Number",
+                    "description": "Serial number of the device, as Intrepid's tools show it. Empty: the first device found."
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      125000,
+                      250000,
+                      500000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "fd_mode": {
+                    "type": "boolean",
+                    "title": "CAN-FD Mode",
+                    "description": "Enable CAN-FD for higher data rates and larger payloads",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ],
+                "dependencies": {
+                  "fd_mode": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              false
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              true
+                            ]
+                          },
+                          "data_bitrate": {
+                            "type": "integer",
+                            "title": "CAN-FD Data Bitrate (bps)",
+                            "description": "CAN-FD data phase bitrate",
+                            "enum": [
+                              500000,
+                              1000000,
+                              2000000,
+                              4000000,
+                              8000000
+                            ],
+                            "default": 2000000
+                          }
+                        },
+                        "required": [
+                          "data_bitrate"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "IXXAT"
+                    ]
+                  },
+                  "channel": {
+                    "type": "integer",
+                    "title": "Channel",
+                    "description": "CAN port on the device: 0 is its first.",
+                    "default": 0
+                  },
+                  "unique_hardware_id": {
+                    "type": "string",
+                    "title": "Hardware ID",
+                    "description": "Hardware ID of the device, as the IXXAT VCI tools show it (e.g. HW441489). Empty: the first device found."
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      125000,
+                      250000,
+                      500000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "fd_mode": {
+                    "type": "boolean",
+                    "title": "CAN-FD Mode",
+                    "description": "Enable CAN-FD for higher data rates and larger payloads",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ],
+                "dependencies": {
+                  "fd_mode": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              false
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              true
+                            ]
+                          },
+                          "data_bitrate": {
+                            "type": "integer",
+                            "title": "CAN-FD Data Bitrate (bps)",
+                            "description": "CAN-FD data phase bitrate",
+                            "enum": [
+                              500000,
+                              1000000,
+                              2000000,
+                              4000000,
+                              8000000
+                            ],
+                            "default": 2000000
+                          }
+                        },
+                        "required": [
+                          "data_bitrate"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "ETAS"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "title": "Channel",
+                    "description": "The channel's URI in ETAS BOA, e.g. ETAS://ETH/ES910:abcd/CAN:1.",
+                    "ui:placeholder": "ETAS://ETH/ES910:abcd/CAN:1"
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      125000,
+                      250000,
+                      500000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "fd_mode": {
+                    "type": "boolean",
+                    "title": "CAN-FD Mode",
+                    "description": "Enable CAN-FD for higher data rates and larger payloads",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ],
+                "dependencies": {
+                  "fd_mode": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              false
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              true
+                            ]
+                          },
+                          "data_bitrate": {
+                            "type": "integer",
+                            "title": "CAN-FD Data Bitrate (bps)",
+                            "description": "CAN-FD data phase bitrate",
+                            "enum": [
+                              500000,
+                              1000000,
+                              2000000,
+                              4000000,
+                              8000000
+                            ],
+                            "default": 2000000
+                          }
+                        },
+                        "required": [
+                          "data_bitrate"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "NI-XNET"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "title": "Interface",
+                    "description": "The CAN interface's name in NI MAX: CAN1, CAN2, ...",
+                    "default": "CAN1"
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      125000,
+                      250000,
+                      500000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "fd_mode": {
+                    "type": "boolean",
+                    "title": "CAN-FD Mode",
+                    "description": "Enable CAN-FD for higher data rates and larger payloads",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ],
+                "dependencies": {
+                  "fd_mode": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              false
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "fd_mode": {
+                            "enum": [
+                              true
+                            ]
+                          },
+                          "data_bitrate": {
+                            "type": "integer",
+                            "title": "CAN-FD Data Bitrate (bps)",
+                            "description": "CAN-FD data phase bitrate",
+                            "enum": [
+                              500000,
+                              1000000,
+                              2000000,
+                              4000000,
+                              8000000
+                            ],
+                            "default": 2000000
+                          }
+                        },
+                        "required": [
+                          "data_bitrate"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "SYS TEC"
+                    ]
+                  },
+                  "channel": {
+                    "type": "integer",
+                    "title": "Channel",
+                    "description": "CAN port on the USB-CANmodul: 0 or 1.",
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "default": 0
+                  },
+                  "device_number": {
+                    "type": "integer",
+                    "title": "Device Number",
+                    "description": "The module's device number, as SYS TEC's USB-CANmodul Control sets it. Empty: the first module found."
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      10000,
+                      20000,
+                      50000,
+                      100000,
+                      125000,
+                      250000,
+                      500000,
+                      800000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
+                  "tx_id",
+                  "rx_id"
+                ]
+              },
+              {
+                "properties": {
+                  "interface": {
+                    "enum": [
+                      "J2534"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "title": "Device",
+                    "description": "The pass-thru device's driver, as Windows lists it. Choose from the J2534 drivers installed on the machine running the agent.",
+                    "ui:widget": "action-choices",
+                    "ui:options": {
+                      "action": "UDS/list_j2534_devices"
+                    }
+                  },
+                  "bitrate": {
+                    "type": "integer",
+                    "title": "Bitrate (bps)",
+                    "description": "CAN bus bitrate",
+                    "enum": [
+                      125000,
+                      250000,
+                      500000,
+                      1000000
+                    ],
+                    "default": 500000
+                  },
+                  "helper_python": {
+                    "type": "string",
+                    "title": "32-bit Python",
+                    "description": "Path to a 32-bit python.exe, for an adapter whose vendor supplies a 32-bit driver only. The driver then runs in a helper process under it. Leave empty for a 64-bit driver.",
+                    "ui:placeholder": "C:\\Python312-32\\python.exe"
+                  },
+                  "config_json": {
+                    "type": "string",
+                    "title": "Advanced Configuration (JSON)",
+                    "description": "Additional python-can Bus() kwargs as JSON object"
+                  },
+                  "tx_id": {
+                    "type": "string",
+                    "title": "Request CAN ID",
+                    "description": "CAN id the extension sends requests on (tester to ECU, physical addressing), hex, e.g. 0x7E0.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E0",
+                    "ui:placeholder": "0x7E0"
+                  },
+                  "rx_id": {
+                    "type": "string",
+                    "title": "Response CAN ID",
+                    "description": "CAN id the ECU answers on (ECU to tester), hex, e.g. 0x7E8.",
+                    "pattern": "^(0[xX])?[0-9A-Fa-f]{1,8}$",
+                    "default": "0x7E8",
+                    "ui:placeholder": "0x7E8"
+                  },
+                  "extended_ids": {
+                    "type": "boolean",
+                    "title": "Extended IDs",
+                    "description": "The two CAN ids above are 29-bit extended ids.",
+                    "default": false,
+                    "ui:widget": "toggle"
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bitrate",
                   "tx_id",
                   "rx_id"
                 ]
