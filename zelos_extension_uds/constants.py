@@ -23,7 +23,10 @@ class Interface(StrEnum):
     PCAN = "pcan"
     KVASER = "kvaser"
     VECTOR = "vector"
+    RP1210 = "zelos-rp1210"
     SLCAN = "slcan"
+    GS_USB = "gs_usb"
+    GVRET = "zelos-gvret"
     OTHER = "other"
     DEMO = "demo"
     DOIP = "doip"
@@ -36,7 +39,10 @@ INTERFACES = {
     "PCAN": Interface.PCAN,
     "Kvaser": Interface.KVASER,
     "Vector": Interface.VECTOR,
+    "RP1210": Interface.RP1210,
     "slcan (serial)": Interface.SLCAN,
+    "gs_usb (USB)": Interface.GS_USB,
+    "GVRET": Interface.GVRET,
     "Other (python-can)": Interface.OTHER,
     "Demo": Interface.DEMO,
     "DoIP": Interface.DOIP,
@@ -59,6 +65,9 @@ CLI_INTERFACES = {
     "zelos-socketcan": "SocketCAN",
     "zelos-ssh-socketcan": "SocketCAN over SSH",
     "slcan": "slcan (serial)",
+    "zelos-rp1210": "RP1210",
+    "gs_usb": "gs_usb (USB)",
+    "zelos-gvret": "GVRET",
     "doip": "DoIP",
 }
 

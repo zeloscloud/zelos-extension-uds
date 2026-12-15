@@ -542,6 +542,21 @@ def list_interfaces() -> dict[str, Any]:
     return {"status": "success", "choices": discovery.list_interfaces()}
 
 
+@action(
+    "List RP1210 Adapters",
+    "Every installed RP1210 driver's devices, as choices for an ECU's Adapter field: "
+    "`<driver>:<device>`, beside the driver's own description. Empty off Windows.",
+    standalone=True,
+    read_only=True,
+    hidden=True,
+)
+def list_rp1210_adapters() -> dict[str, Any]:
+    """The app's `action-choices` contract. Reads the drivers' INI files: loads no driver."""
+    from zelos_can import rp1210  # deferred: only this picker needs it
+
+    return {"status": "success", "choices": rp1210.adapter_choices()}
+
+
 # ─── Registration helper ────────────────────────────────────────────────────
 
 
