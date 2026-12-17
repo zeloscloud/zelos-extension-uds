@@ -27,6 +27,12 @@ class Interface(StrEnum):
     SLCAN = "slcan"
     GS_USB = "gs_usb"
     GVRET = "zelos-gvret"
+    NEOVI = "neovi"
+    IXXAT = "ixxat"
+    ETAS = "etas"
+    NIXNET = "nixnet"
+    SYSTEC = "systec"
+    J2534 = "zelos-j2534"
     OTHER = "other"
     DEMO = "demo"
     DOIP = "doip"
@@ -43,6 +49,12 @@ INTERFACES = {
     "slcan (serial)": Interface.SLCAN,
     "gs_usb (USB)": Interface.GS_USB,
     "GVRET": Interface.GVRET,
+    "Intrepid (neoVI, ValueCAN)": Interface.NEOVI,
+    "IXXAT": Interface.IXXAT,
+    "ETAS": Interface.ETAS,
+    "NI-XNET": Interface.NIXNET,
+    "SYS TEC": Interface.SYSTEC,
+    "J2534": Interface.J2534,
     "Other (python-can)": Interface.OTHER,
     "Demo": Interface.DEMO,
     "DoIP": Interface.DOIP,
@@ -68,6 +80,12 @@ CLI_INTERFACES = {
     "zelos-rp1210": "RP1210",
     "gs_usb": "gs_usb (USB)",
     "zelos-gvret": "GVRET",
+    "neovi": "Intrepid (neoVI, ValueCAN)",
+    "ixxat": "IXXAT",
+    "etas": "ETAS",
+    "nixnet": "NI-XNET",
+    "systec": "SYS TEC",
+    "zelos-j2534": "J2534",
     "doip": "DoIP",
 }
 

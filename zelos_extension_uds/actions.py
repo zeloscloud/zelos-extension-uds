@@ -557,6 +557,21 @@ def list_rp1210_adapters() -> dict[str, Any]:
     return {"status": "success", "choices": rp1210.adapter_choices()}
 
 
+@action(
+    "List J2534 Devices",
+    "Every registered J2534 pass-thru driver, as choices for an ECU's Device field: "
+    "its registry name, beside its vendor, description and builds. Empty off Windows.",
+    standalone=True,
+    read_only=True,
+    hidden=True,
+)
+def list_j2534_devices() -> dict[str, Any]:
+    """The app's `action-choices` contract. Reads the registry: loads no driver."""
+    from zelos_can import j2534  # deferred: only this picker needs it
+
+    return {"status": "success", "choices": j2534.adapter_choices()}
+
+
 # ─── Registration helper ────────────────────────────────────────────────────
 
 
